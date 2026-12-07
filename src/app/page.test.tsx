@@ -4,34 +4,48 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 
 describe("Home page", () => {
-  it("renders the hero content", () => {
+  it("renders the landing hero", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "FinCalc" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Make smarter money decisions with FinCalc",
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Scaffold ready")).toBeInTheDocument();
-    expect(screen.getByText(/Tailwind CSS, and shadcn\/ui/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Financial planning made clear"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Simple calculators that help you understand your debt and plan your investments/i,
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("lists the configured stack", () => {
+  it("shows both calculator features", () => {
     render(<Home />);
 
-    expect(screen.getByText("Next.js 16 · App Router")).toBeInTheDocument();
-    expect(screen.getByText("Tailwind CSS v4")).toBeInTheDocument();
-    expect(screen.getByText("shadcn/ui · Base UI · Nova")).toBeInTheDocument();
-    expect(screen.getByText("Lucide")).toBeInTheDocument();
+    expect(screen.getByText("Credit card debt calculator")).toBeInTheDocument();
+    expect(screen.getByText("Investments calculator")).toBeInTheDocument();
+    expect(screen.getByText("Payoff timeline")).toBeInTheDocument();
+    expect(screen.getByText("Compound growth")).toBeInTheDocument();
   });
 
-  it("links to the shadcn/ui documentation", () => {
+  it("links to both calculator pages", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("link", { name: /browse components/i }),
-    ).toHaveAttribute("href", "https://ui.shadcn.com/docs/components");
-    expect(screen.getByRole("link", { name: "shadcn CLI" })).toHaveAttribute(
-      "href",
-      "https://ui.shadcn.com/docs/cli",
-    );
+      screen.getByRole("link", { name: /calculate debt payoff/i }),
+    ).toHaveAttribute("href", "/credit-card-debt-calculator");
+    expect(
+      screen.getByRole("link", { name: /estimate investment growth/i }),
+    ).toHaveAttribute("href", "/investments-calculator");
+    expect(
+      screen.getByRole("link", { name: /plan debt payoff/i }),
+    ).toHaveAttribute("href", "/credit-card-debt-calculator");
+    expect(
+      screen.getByRole("link", { name: /project growth/i }),
+    ).toHaveAttribute("href", "/investments-calculator");
   });
 });
