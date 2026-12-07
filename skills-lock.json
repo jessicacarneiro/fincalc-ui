@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "caveman": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "nextjs-best-practices": {
+      "commit": "286110ba21ec88c52ba7f59a69d5bbe4c0d18cc5",
+      "computedHash": "eff71908a3510f22f6e31d586e8183aaa9ff17a67e18ae7b66380711352290f1",
+      "skillPath": "skills/nextjs-best-practices/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
