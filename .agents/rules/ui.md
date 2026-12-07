@@ -1,1 +1,2 @@
 ALL components in this app should use shadcn ui components. NO custom components should be created. If there is currently no suitable shadcn ui component installed in this app, check the shadcn ui registry for an appropriate component to install.
+Always commit the new code to git with a clear and concise message explaining what was built.
