@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, LineChartIcon, PlusIcon } from "lucide-react";
 
@@ -26,26 +28,83 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-export const metadata: Metadata = {
-  title: "Investments calculator",
-  description:
-    "Add your investments and their expected returns to project how your money could grow.",
-};
+type InterestRatePeriod = "monthly" | "yearly";
 
 const investmentTypes = [
+  { value: "fixed income", label: "Fixed income" },
   { value: "stocks", label: "Stocks" },
   { value: "bonds", label: "Bonds" },
-  { value: "mutual-fund", label: "Mutual fund" },
+  { value: "mutual fund", label: "Mutual fund" },
   { value: "etf", label: "ETF" },
-  { value: "real-estate", label: "Real estate" },
-  { value: "savings", label: "High-yield savings" },
+  { value: "real estate", label: "Real estate" },
+  { value: "high-yield savings", label: "High-yield savings" },
   { value: "crypto", label: "Crypto" },
   { value: "other", label: "Other" },
 ] as const;
 
 export default function InvestmentsCalculatorPage() {
+  const [name, setName] = useState("");
+  const [type, setType] = useState("");
+  const [amountInvested, setAmountInvested] = useState("");
+  const [interestRate, setInterestRate] = useState("");
+  const [interestRatePeriod, setInterestRatePeriod] =
+    useState<InterestRatePeriod>("monthly");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsSubmitting(true);
+
+    const payload = {
+      name: name.trim(),
+      type,
+      amountInvested: Number(amountInvested),
+      interestRate: Number(interestRate),
+      interestRatePeriod,
+    };
+
+    try {
+      const response = await fetch("/api/v1/investments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      toast.add({
+        type: "success",
+        title: "Investment added",
+        description: `${payload.name} was added to your portfolio.`,
+      });
+
+      setName("");
+      setType("");
+      setAmountInvested("");
+      setInterestRate("");
+      setInterestRatePeriod("monthly");
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Could not add investment",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <main className="flex flex-1 justify-center bg-muted/30 px-6 py-16 sm:py-20">
       <div className="flex w-full max-w-2xl flex-col gap-8">
@@ -78,7 +137,7 @@ export default function InvestmentsCalculatorPage() {
           </div>
         </div>
 
-        <form>
+        <form onSubmit={handleSubmit}>
           <Card>
             <CardHeader>
               <CardTitle>Add an investment</CardTitle>
@@ -97,6 +156,9 @@ export default function InvestmentsCalculatorPage() {
                     name="investmentName"
                     placeholder="e.g. Retirement portfolio"
                     autoComplete="off"
+                    required
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
                   />
                 </Field>
 
@@ -104,7 +166,13 @@ export default function InvestmentsCalculatorPage() {
                   <FieldLabel htmlFor="investment-type">
                     Investment type
                   </FieldLabel>
-                  <Select items={investmentTypes} name="investmentType">
+                  <Select
+                    items={investmentTypes}
+                    name="investmentType"
+                    required
+                    value={type || null}
+                    onValueChange={(value) => setType(value ?? "")}
+                  >
                     <SelectTrigger id="investment-type">
                       <SelectValue placeholder="Select a type" />
                     </SelectTrigger>
@@ -133,6 +201,9 @@ export default function InvestmentsCalculatorPage() {
                     min="0"
                     step="0.01"
                     placeholder="0.00"
+                    required
+                    value={amountInvested}
+                    onChange={(event) => setAmountInvested(event.target.value)}
                   />
                   <FieldDescription>
                     The amount you have invested today.
@@ -151,9 +222,22 @@ export default function InvestmentsCalculatorPage() {
                       step="0.01"
                       placeholder="0.00"
                       className="flex-1"
+                      required
+                      value={interestRate}
+                      onChange={(event) => setInterestRate(event.target.value)}
                     />
                     <ToggleGroup
-                      defaultValue={["yearly"]}
+                      value={[interestRatePeriod]}
+                      onValueChange={(value) => {
+                        const nextPeriod = value[0];
+
+                        if (
+                          nextPeriod === "monthly" ||
+                          nextPeriod === "yearly"
+                        ) {
+                          setInterestRatePeriod(nextPeriod);
+                        }
+                      }}
                       variant="outline"
                       spacing={0}
                       aria-label="Interest rate period"
@@ -170,9 +254,13 @@ export default function InvestmentsCalculatorPage() {
               </FieldGroup>
             </CardContent>
             <CardFooter className="justify-end">
-              <Button type="button">
-                <PlusIcon data-icon="inline-start" />
-                Add investment
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <PlusIcon data-icon="inline-start" />
+                )}
+                {isSubmitting ? "Adding investment" : "Add investment"}
               </Button>
             </CardFooter>
           </Card>

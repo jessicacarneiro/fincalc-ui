@@ -1,7 +1,20 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import InvestmentsCalculatorPage from "@/app/investments-calculator/page";
+
+const fetchMock = vi.fn();
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({ ok: true });
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("Investments calculator page", () => {
   it("renders the page heading", () => {
@@ -45,6 +58,46 @@ describe("Investments calculator page", () => {
     expect(
       screen.getByRole("button", { name: /add investment/i }),
     ).toBeInTheDocument();
+  });
+
+  it("posts the investment to the API", async () => {
+    const user = userEvent.setup();
+    render(<InvestmentsCalculatorPage />);
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Investment name" }),
+      "Tesouro Selic 2029",
+    );
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(
+      await screen.findByRole("option", { name: "Fixed income" }),
+    );
+
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Amount invested" }),
+      "1234.56",
+    );
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Interest rate" }),
+      "0.85",
+    );
+    await user.click(screen.getByRole("button", { name: "Monthly" }));
+    await user.click(screen.getByRole("button", { name: /add investment/i }));
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/investments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: "Tesouro Selic 2029",
+        type: "fixed income",
+        amountInvested: 1234.56,
+        interestRate: 0.85,
+        interestRatePeriod: "monthly",
+      }),
+    });
   });
 
   it("links back to the home page", () => {
