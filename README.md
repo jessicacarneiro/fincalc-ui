@@ -10,6 +10,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## API configuration
+
+Forms submit to a separate API. Set the API base URL in `.env.local`:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
+```
+
+When unset, requests use same-origin relative paths such as
+`/api/v1/credit-cards-debts`.
+
 ## Stack
 
 - [Next.js 16](https://nextjs.org/docs) — App Router, React Server Components
