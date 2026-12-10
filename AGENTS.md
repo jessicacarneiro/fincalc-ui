@@ -30,4 +30,8 @@ Instructions:
 
 ## Development Guidelines
 
+- Create unit and integration tests for every new change.
+- Tests should be ran after every new change before commit.
+- All changes must be committed.
+
 For UI and React related code style and best practices: @.agents/rules/ui.md
