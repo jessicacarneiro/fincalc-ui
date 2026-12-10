@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftIcon, CreditCardIcon, PlusIcon } from "lucide-react";
+import { ArrowLeftIcon, CreditCardIcon, ListIcon, PlusIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -255,7 +255,14 @@ export default function CreditCardDebtCalculatorPage() {
                 </Field>
               </FieldGroup>
             </CardContent>
-            <CardFooter className="justify-end">
+            <CardFooter className="justify-between gap-2">
+              <Link
+                href="/credit-card-debts"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <ListIcon data-icon="inline-start" />
+                View all cards
+              </Link>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <Spinner data-icon="inline-start" />

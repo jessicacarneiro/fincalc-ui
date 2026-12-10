@@ -91,6 +91,14 @@ describe("Credit card debt calculator page", () => {
     ).toBeInTheDocument();
   });
 
+  it("links to the credit card debts list", () => {
+    render(<CreditCardDebtCalculatorPage />);
+
+    expect(
+      screen.getByRole("link", { name: /view all cards/i }),
+    ).toHaveAttribute("href", "/credit-card-debts");
+  });
+
   it("links back to the home page", () => {
     render(<CreditCardDebtCalculatorPage />);
 
