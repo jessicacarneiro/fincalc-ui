@@ -32,6 +32,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
+const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(
+  /\/$/,
+  "",
+);
+const apiKey = process.env.NEXT_PUBLIC_API_KEY ?? "";
+
 type InterestRatePeriod = "monthly" | "yearly";
 
 const investmentTypes = [
@@ -68,10 +74,11 @@ export default function InvestmentsCalculatorPage() {
     };
 
     try {
-      const response = await fetch("/api/v1/investments", {
+      const response = await fetch(`${apiBaseUrl}/api/v1/investments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
         },
         body: JSON.stringify(payload),
       });
