@@ -95,13 +95,12 @@ export default function CreditCardDebtCalculatorPage() {
       setMinimumPayment("");
       setDueDate("");
     } catch (error) {
+      // Keep the raw error out of the UI; log it for developers only.
+      console.error("Failed to add credit card", error);
       toast.add({
         type: "error",
         title: "Could not add credit card",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
+        description: "Something went wrong. Please try again.",
       });
     } finally {
       setIsSubmitting(false);

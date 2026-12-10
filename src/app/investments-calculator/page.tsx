@@ -92,13 +92,12 @@ export default function InvestmentsCalculatorPage() {
       setInterestRate("");
       setInterestRatePeriod("monthly");
     } catch (error) {
+      // Keep the raw error out of the UI; log it for developers only.
+      console.error("Failed to add investment", error);
       toast.add({
         type: "error",
         title: "Could not add investment",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
+        description: "Something went wrong. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
