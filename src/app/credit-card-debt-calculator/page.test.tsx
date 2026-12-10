@@ -2,6 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const { testApiKey } = vi.hoisted(() => {
+  const testApiKey = "test-api-key-0123456789";
+  process.env.NEXT_PUBLIC_API_KEY = testApiKey;
+  return { testApiKey };
+});
+
 import { toast } from "@/components/ui/toast";
 import CreditCardDebtCalculatorPage from "@/app/credit-card-debt-calculator/page";
 
@@ -106,7 +112,10 @@ describe("Credit card debt calculator page", () => {
     expect(url).toBe("/api/v1/credit-cards-debts");
     expect(init).toMatchObject({
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${testApiKey}`,
+      },
     });
     expect(JSON.parse(init.body)).toEqual({
       name: "Visa Platinum",
@@ -177,7 +186,7 @@ describe("Credit card debt calculator page", () => {
         expect.objectContaining({
           type: "error",
           title: "Could not add credit card",
-          description: "Request failed with status 500",
+          description: "Something went wrong. Please try again.",
         }),
       ),
     );

@@ -12,13 +12,19 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## API configuration
 
-Forms submit to a separate API. Set the API base URL in `.env.local`:
+Forms submit to a separate API. Set these in `.env.local` (or `.env`):
 
 ```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3003
+NEXT_PUBLIC_API_KEY=dev-only-change-me-please
 ```
 
-When unset, requests use same-origin relative paths such as
+`NEXT_PUBLIC_` variables are inlined into the browser bundle at build time, so
+this key is visible to anyone who loads the app — it is a development
+convenience, not real secret protection. Keep any genuinely sensitive key on a
+server (for example behind a Next.js route handler).
+
+When the base URL is unset, requests use same-origin relative paths such as
 `/api/v1/credit-cards-debts`.
 
 ## Stack

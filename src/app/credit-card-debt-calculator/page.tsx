@@ -29,6 +29,7 @@ const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(
   /\/$/,
   "",
 );
+const apiKey = process.env.NEXT_PUBLIC_API_KEY ?? "";
 
 type CreditCardDebtPayload = {
   name: string;
@@ -73,6 +74,7 @@ export default function CreditCardDebtCalculatorPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
         },
         body: JSON.stringify(payload),
       });
