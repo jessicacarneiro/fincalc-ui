@@ -100,6 +100,14 @@ describe("Investments calculator page", () => {
     ).toBeInTheDocument();
   });
 
+  it("links to the investments list", () => {
+    render(<InvestmentsCalculatorPage />);
+
+    expect(
+      screen.getByRole("link", { name: /view all investments/i }),
+    ).toHaveAttribute("href", "/investments");
+  });
+
   it("links back to the home page", () => {
     render(<InvestmentsCalculatorPage />);
 

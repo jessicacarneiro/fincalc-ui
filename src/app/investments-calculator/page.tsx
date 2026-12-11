@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftIcon, LineChartIcon, PlusIcon } from "lucide-react";
+import { ArrowLeftIcon, LineChartIcon, ListIcon, PlusIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -259,7 +259,14 @@ export default function InvestmentsCalculatorPage() {
                 </Field>
               </FieldGroup>
             </CardContent>
-            <CardFooter className="justify-end">
+            <CardFooter className="justify-between gap-2">
+              <Link
+                href="/investments"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <ListIcon data-icon="inline-start" />
+                View all investments
+              </Link>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <Spinner data-icon="inline-start" />
