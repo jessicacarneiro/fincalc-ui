@@ -10,7 +10,7 @@ describe("Home page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Make smarter money decisions with FinCalc",
+        name: "FinCalc",
       }),
     ).toBeInTheDocument();
     expect(

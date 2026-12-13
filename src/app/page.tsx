@@ -89,7 +89,7 @@ export default function Home() {
           </Badge>
           <div className="flex flex-col gap-3">
             <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Make smarter money decisions with FinCalc
+              FinCalc
             </h1>
             <p className="text-base leading-7 text-muted-foreground sm:text-lg">
               Simple calculators that help you understand your debt and plan
