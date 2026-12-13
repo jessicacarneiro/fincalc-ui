@@ -107,7 +107,10 @@ describe("formatters", () => {
   });
 
   it("formats compact currency values", () => {
-    expect(formatCompactCurrency(1000, "USD")).toMatch(/^\$1K$/);
+    // ICU renders integer compact values as "$1K" or "$1.0K" depending on the
+    // Node version, so accept both while keeping the compact shape strict.
+    expect(formatCompactCurrency(1000, "USD")).toMatch(/^\$1(?:\.0)?K$/);
+    expect(formatCompactCurrency(1500, "USD")).toBe("$1.5K");
   });
 
   it("formats percentages", () => {
