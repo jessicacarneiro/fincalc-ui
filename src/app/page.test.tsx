@@ -47,5 +47,8 @@ describe("Home page", () => {
     expect(
       screen.getByRole("link", { name: /project growth/i }),
     ).toHaveAttribute("href", "/investments-calculator");
+    expect(
+      screen.getByRole("link", { name: /view all investments/i }),
+    ).toHaveAttribute("href", "/investments");
   });
 });

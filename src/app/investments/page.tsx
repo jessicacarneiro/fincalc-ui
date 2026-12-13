@@ -8,6 +8,7 @@ import {
   PlusIcon,
   TriangleAlertIcon,
 } from "lucide-react";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
 import {
   Alert,
@@ -26,6 +27,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -43,12 +52,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  buildProjectionSeries,
+  formatCompactCurrency,
+  formatCurrency,
+  formatPercent,
+  groupInvestmentsByCurrency,
+} from "@/lib/investments";
 
 const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(
   /\/$/,
   "",
 );
 const apiKey = process.env.NEXT_PUBLIC_API_KEY ?? "";
+
+const projectionHorizons = [5, 10, 20, 30] as const;
+type ProjectionHorizon = (typeof projectionHorizons)[number];
+
+const chartColors = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 type Investment = {
   id: string;
@@ -78,23 +106,6 @@ function formatType(type: string) {
   return investmentTypeLabels[type] ?? type;
 }
 
-function formatCurrency(value: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(value);
-  } catch {
-    return `${value.toFixed(2)} ${currency}`;
-  }
-}
-
-function formatPercent(value: number) {
-  return `${new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(value)}%`;
-}
-
 function formatRatePeriod(period: Investment["interestRatePeriod"]) {
   return period === "monthly" ? "Monthly" : "Yearly";
 }
@@ -111,6 +122,8 @@ export default function InvestmentsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [projectionYears, setProjectionYears] =
+    useState<ProjectionHorizon>(10);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -200,6 +213,145 @@ export default function InvestmentsPage() {
             </p>
           </div>
         </div>
+
+        {investments && !isLoading && !error && investments.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Projected growth</CardTitle>
+              <CardDescription>
+                Estimated value of each investment over time, assuming compound
+                interest and no additional contributions.
+              </CardDescription>
+              <CardAction>
+                <Badge variant="secondary">
+                  {projectionYears}-year projection
+                </Badge>
+              </CardAction>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-6">
+              <ToggleGroup
+                value={[String(projectionYears)]}
+                onValueChange={(value) => {
+                  const nextYears = Number(value[0]);
+
+                  if (
+                    projectionHorizons.includes(nextYears as ProjectionHorizon)
+                  ) {
+                    setProjectionYears(nextYears as ProjectionHorizon);
+                  }
+                }}
+                variant="outline"
+                spacing={0}
+                aria-label="Projection horizon"
+                className="w-fit"
+              >
+                {projectionHorizons.map((years) => (
+                  <ToggleGroupItem key={years} value={String(years)}>
+                    {years} years
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+
+              {Array.from(
+                groupInvestmentsByCurrency(investments).entries(),
+              ).map(([currency, currencyInvestments]) => {
+                const series = buildProjectionSeries(
+                  currencyInvestments,
+                  projectionYears,
+                ).map((row) => {
+                  const chartRow: Record<string, number | string> = {
+                    year: row.year,
+                    label: `Year ${row.year}`,
+                  };
+
+                  for (const investment of currencyInvestments) {
+                    chartRow[investment.id] = row[investment.id];
+                  }
+
+                  return chartRow;
+                });
+
+                const chartConfig = Object.fromEntries(
+                  currencyInvestments.map((investment, index) => [
+                    investment.id,
+                    {
+                      label: investment.name,
+                      color: chartColors[index % chartColors.length],
+                    },
+                  ]),
+                ) satisfies ChartConfig;
+
+                return (
+                  <div key={currency} className="flex flex-col gap-3">
+                    <p className="text-sm font-medium">{currency}</p>
+                    <ChartContainer
+                      config={chartConfig}
+                      className="aspect-auto h-64 w-full"
+                    >
+                      <LineChart
+                        accessibilityLayer
+                        data={series}
+                        margin={{ left: 12, right: 12 }}
+                      >
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          tickLine={false}
+                          axisLine={false}
+                          tickMargin={8}
+                          minTickGap={24}
+                          tickFormatter={(value) =>
+                            String(value).replace("Year ", "")
+                          }
+                        />
+                        <YAxis
+                          tickLine={false}
+                          axisLine={false}
+                          width={72}
+                          tickFormatter={(value) =>
+                            formatCompactCurrency(Number(value), currency)
+                          }
+                        />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent
+                              formatter={(value, name) => (
+                                <div className="flex w-full items-center justify-between gap-3">
+                                  <span className="text-muted-foreground">
+                                    {name}
+                                  </span>
+                                  <span className="font-mono font-medium text-foreground tabular-nums">
+                                    {typeof value === "number"
+                                      ? formatCurrency(value, currency)
+                                      : String(value)}
+                                  </span>
+                                </div>
+                              )}
+                            />
+                          }
+                        />
+                        <ChartLegend
+                          content={<ChartLegendContent className="flex-wrap" />}
+                        />
+                        {currencyInvestments.map((investment) => (
+                          <Line
+                            key={investment.id}
+                            dataKey={investment.id}
+                            name={investment.name}
+                            type="monotone"
+                            stroke={`var(--color-${investment.id})`}
+                            strokeWidth={2}
+                            dot={false}
+                          />
+                        ))}
+                      </LineChart>
+                    </ChartContainer>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader>

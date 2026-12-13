@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -93,18 +93,21 @@ describe("Investments page", () => {
     fetchMock.mockResolvedValue(jsonResponse(investments));
     render(<InvestmentsPage />);
 
-    expect(await screen.findByText("Tesouro Selic 2029")).toBeInTheDocument();
-    expect(screen.getByText("S&P 500 ETF")).toBeInTheDocument();
-    expect(screen.getByText("Fixed income")).toBeInTheDocument();
-    expect(screen.getByText("ETF")).toBeInTheDocument();
-    expect(screen.getByText("R$1,234.56")).toBeInTheDocument();
-    expect(screen.getByText("$500.00")).toBeInTheDocument();
-    expect(screen.getByText("0.85%")).toBeInTheDocument();
-    expect(screen.getByText("7.5%")).toBeInTheDocument();
-    expect(screen.getByText("Monthly")).toBeInTheDocument();
-    expect(screen.getByText("Yearly")).toBeInTheDocument();
-    expect(screen.getByText("Dec 7, 2026")).toBeInTheDocument();
-    expect(screen.getByText("Dec 6, 2026")).toBeInTheDocument();
+    const table = await screen.findByRole("table");
+    const tableQueries = within(table);
+
+    expect(tableQueries.getByText("Tesouro Selic 2029")).toBeInTheDocument();
+    expect(tableQueries.getByText("S&P 500 ETF")).toBeInTheDocument();
+    expect(tableQueries.getByText("Fixed income")).toBeInTheDocument();
+    expect(tableQueries.getByText("ETF")).toBeInTheDocument();
+    expect(tableQueries.getByText("R$1,234.56")).toBeInTheDocument();
+    expect(tableQueries.getByText("$500.00")).toBeInTheDocument();
+    expect(tableQueries.getByText("0.85%")).toBeInTheDocument();
+    expect(tableQueries.getByText("7.5%")).toBeInTheDocument();
+    expect(tableQueries.getByText("Monthly")).toBeInTheDocument();
+    expect(tableQueries.getByText("Yearly")).toBeInTheDocument();
+    expect(tableQueries.getByText("Dec 7, 2026")).toBeInTheDocument();
+    expect(tableQueries.getByText("Dec 6, 2026")).toBeInTheDocument();
     expect(screen.getByText("2 investments")).toBeInTheDocument();
 
     expect(
@@ -119,6 +122,31 @@ describe("Investments page", () => {
     expect(
       screen.getByRole("columnheader", { name: "Rate period" }),
     ).toBeInTheDocument();
+  });
+
+  it("renders a growth chart grouped by currency", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(investments));
+    render(<InvestmentsPage />);
+
+    await screen.findByRole("table");
+
+    expect(screen.getByText("Projected growth")).toBeInTheDocument();
+    expect(screen.getByText("10-year projection")).toBeInTheDocument();
+    expect(screen.getByText("BRL")).toBeInTheDocument();
+    expect(screen.getByText("USD")).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="chart"]')).toHaveLength(2);
+  });
+
+  it("updates the projection horizon", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(investments));
+    const user = userEvent.setup();
+    render(<InvestmentsPage />);
+
+    expect(await screen.findByText("10-year projection")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "30 years" }));
+
+    expect(screen.getByText("30-year projection")).toBeInTheDocument();
   });
 
   it("uses the singular investment label for one investment", async () => {
@@ -139,6 +167,7 @@ describe("Investments page", () => {
     render(<InvestmentsPage />);
 
     expect(await screen.findByText("No investments yet")).toBeInTheDocument();
+    expect(screen.queryByText("Projected growth")).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /add an investment/i }),
     ).toHaveAttribute("href", "/investments-calculator");
@@ -164,7 +193,9 @@ describe("Investments page", () => {
 
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("Tesouro Selic 2029")).toBeInTheDocument();
+    expect(
+      (await screen.findAllByText("Tesouro Selic 2029")).length,
+    ).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(consoleError).toHaveBeenCalled();
   });

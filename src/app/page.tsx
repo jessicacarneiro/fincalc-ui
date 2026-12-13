@@ -55,6 +55,10 @@ const features = [
     href: "/investments-calculator",
     icon: LineChartIcon,
     cta: "Project growth",
+    secondary: {
+      title: "View all investments",
+      href: "/investments",
+    },
     points: [
       {
         title: "Compound growth",
@@ -161,7 +165,7 @@ export default function Home() {
                       })}
                     </ItemGroup>
                   </CardContent>
-                  <CardFooter>
+                  <CardFooter className="flex-wrap gap-2">
                     <a
                       className={buttonVariants({ variant: "ghost" })}
                       href={feature.href}
@@ -169,6 +173,15 @@ export default function Home() {
                       {feature.cta}
                       <ArrowRightIcon data-icon="inline-end" />
                     </a>
+                    {"secondary" in feature ? (
+                      <a
+                        className={buttonVariants({ variant: "ghost" })}
+                        href={feature.secondary.href}
+                      >
+                        {feature.secondary.title}
+                        <ArrowRightIcon data-icon="inline-end" />
+                      </a>
+                    ) : null}
                   </CardFooter>
                 </Card>
               );

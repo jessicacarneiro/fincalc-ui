@@ -2,10 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { testApiKey } = vi.hoisted(() => {
+const { testApiBaseUrl, testApiKey } = vi.hoisted(() => {
+  const testApiBaseUrl = "http://localhost:3003";
   const testApiKey = "test-api-key-0123456789";
+  process.env.NEXT_PUBLIC_API_BASE_URL = testApiBaseUrl;
   process.env.NEXT_PUBLIC_API_KEY = testApiKey;
-  return { testApiKey };
+  return { testApiBaseUrl, testApiKey };
 });
 
 import { toast } from "@/components/ui/toast";
@@ -117,7 +119,7 @@ describe("Credit card debt calculator page", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/v1/credit-cards-debts");
+    expect(url).toBe(`${testApiBaseUrl}/api/v1/credit-cards-debts`);
     expect(init).toMatchObject({
       method: "POST",
       headers: {
