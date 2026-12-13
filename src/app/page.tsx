@@ -35,6 +35,10 @@ const features = [
     href: "/credit-card-debt-calculator",
     icon: CreditCardIcon,
     cta: "Plan debt payoff",
+    secondary: {
+      title: "View all credit card debts",
+      href: "/credit-card-debts",
+    },
     points: [
       {
         title: "Payoff timeline",

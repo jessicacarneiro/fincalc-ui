@@ -51,4 +51,12 @@ describe("Home page", () => {
       screen.getByRole("link", { name: /view all investments/i }),
     ).toHaveAttribute("href", "/investments");
   });
+
+  it("links to the credit card debts list", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole("link", { name: /view all credit card debts/i }),
+    ).toHaveAttribute("href", "/credit-card-debts");
+  });
 });
